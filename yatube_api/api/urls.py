@@ -1,34 +1,19 @@
 from django.urls import include, path
+from rest_framework.authtoken import views as auth_views
 from rest_framework.routers import DefaultRouter
 
-from .views import CommentViewSet, GroupViewSet, PostViewSet
+from api.views import CommentViewSet, GroupViewSet, PostViewSet
 
-router = DefaultRouter()
-router.register(r'posts', PostViewSet, basename='posts')
-router.register(r'groups', GroupViewSet, basename='groups')
-
-# Вручную определяем вложенные маршруты для комментариев
-comment_list = CommentViewSet.as_view({
-    'get': 'list',
-    'post': 'create',
-})
-comment_detail = CommentViewSet.as_view({
-    'get': 'retrieve',
-    'put': 'update',
-    'patch': 'partial_update',
-    'delete': 'destroy',
-})
+router_v1 = DefaultRouter()
+router_v1.register('posts', PostViewSet, basename='posts')
+router_v1.register('groups', GroupViewSet, basename='groups')
+router_v1.register(
+    r'posts/(?P<post_pk>\d+)/comments',
+    CommentViewSet,
+    basename='post-comments',
+)
 
 urlpatterns = [
-    path('', include(router.urls)),
-    path(
-        'posts/<int:post_pk>/comments/',
-        comment_list,
-        name='post-comments-list',
-    ),
-    path(
-        'posts/<int:post_pk>/comments/<int:pk>/',
-        comment_detail,
-        name='post-comments-detail',
-    ),
+    path('v1/api-token-auth/', auth_views.obtain_auth_token),
+    path('v1/', include(router_v1.urls)),
 ]
