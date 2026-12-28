@@ -3,6 +3,8 @@ from django.db import models
 
 User = get_user_model()
 
+STR_PREVIEW_LENGTH = 30
+
 
 class Group(models.Model):
     title = models.CharField(
@@ -22,7 +24,7 @@ class Group(models.Model):
         verbose_name_plural = 'Группы'
 
     def __str__(self):
-        return self.title[:30]
+        return self.title[:STR_PREVIEW_LENGTH]
 
 
 class Post(models.Model):
@@ -58,7 +60,7 @@ class Post(models.Model):
         default_related_name = 'posts'
 
     def __str__(self):
-        return self.text[:30]
+        return self.text[:STR_PREVIEW_LENGTH]
 
 
 class Comment(models.Model):
@@ -87,4 +89,7 @@ class Comment(models.Model):
         default_related_name = 'comments'
 
     def __str__(self):
-        return f'{self.author} к посту {self.post_id}: {self.text[:30]}'
+        return (
+            f'{self.author} к посту {self.post_id}: '
+            f'{self.text[:STR_PREVIEW_LENGTH]}'
+        )
